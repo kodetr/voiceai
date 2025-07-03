@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!-- <base href="https://huggingface.co/spaces/kodetr/"> -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KonsulAI</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif';
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: #ffffff;
+      color: #1a1a1a;
+    }
+
+    .assistant-container {
+      flex: 1;
+      /* width: 90%; */
+      /* max-width: 800px; */
+      /* margin: 20px auto; */
+      /* border-radius: 20px; */
+
+      background-color: #2a2a2a;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .assistant-header {
+      background-color: #3a3a3a;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .visualization-area {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #222222;
+      position: relative;
+      overflow: hidden;
+      height: 300px;
+    }
+
+    .animation-container {
+      width: 200px;
+      height: 200px;
+      position: relative;
+    }
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      transition: all 0.5s ease;
+    }
+
+    .idle .circle {
+      width: 20px;
+      height: 20px;
+      background-color: #0077ff;
+      opacity: 0.7;
+    }
+
+    .idle .circle:nth-child(1) {
+      top: 40%;
+      left: 20%;
+      animation: pulse 2s infinite;
+    }
+
+    .idle .circle:nth-child(2) {
+      top: 60%;
+      left: 40%;
+      animation: pulse 2s infinite 0.3s;
+    }
+
+    .idle .circle:nth-child(3) {
+      top: 40%;
+      left: 60%;
+      animation: pulse 2s infinite 0.6s;
+    }
+
+    .idle .circle:nth-child(4) {
+      top: 60%;
+      left: 80%;
+      animation: pulse 2s infinite 0.9s;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.2);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .listening .circle {
+      width: 30px;
+      height: 30px;
+      background-color: #0077ff;
+    }
+
+    .listening .circle:nth-child(1) {
+      top: 50%;
+      left: 10%;
+      animation: wave 1s infinite;
+    }
+
+    .listening .circle:nth-child(2) {
+      top: 50%;
+      left: 30%;
+      animation: wave 1s infinite 0.2s;
+    }
+
+    .listening .circle:nth-child(3) {
+      top: 50%;
+      left: 50%;
+      animation: wave 1s infinite 0.4s;
+    }
+
+    .listening .circle:nth-child(4) {
+      top: 50%;
+      left: 70%;
+      animation: wave 1s infinite 0.6s;
+    }
+
+    @keyframes wave {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .generating .circle,
+    .loading .circle {
+      width: 40px;
+      height: 40px;
+      background-color: #0077ff;
+    }
+
+    .generating .circle:nth-child(1),
+    .loading .circle:nth-child(1) {
+      top: 50%;
+      left: 20%;
+      animation: rotate 2s infinite linear;
+    }
+
+    .generating .circle:nth-child(2),
+    .loading .circle:nth-child(2) {
+      top: 30%;
+      left: 50%;
+      animation: rotate 2s infinite linear 0.5s;
+    }
+
+    .generating .circle:nth-child(3),
+    .loading .circle:nth-child(3) {
+      top: 70%;
+      left: 50%;
+      animation: rotate 2s infinite linear 1s;
+    }
+
+    .generating .circle:nth-child(4),
+    .loading .circle:nth-child(4) {
+      top: 50%;
+      left: 80%;
+      animation: rotate 2s infinite linear 1.5s;
+    }
+
+    @keyframes rotate {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .speaking .circle {
+      width: 50px;
+      height: 50px;
+      background-color: #0077ff;
+    }
+
+    .speaking .circle:nth-child(1) {
+      top: 40%;
+      left: 20%;
+      animation: bounce 0.5s infinite alternate;
+    }
+
+    .speaking .circle:nth-child(2) {
+      top: 60%;
+      left: 40%;
+      animation: bounce 0.5s infinite alternate 0.1s;
+    }
+
+    .speaking .circle:nth-child(3) {
+      top: 40%;
+      left: 60%;
+      animation: bounce 0.5s infinite alternate 0.2s;
+    }
+
+    .speaking .circle:nth-child(4) {
+      top: 60%;
+      left: 80%;
+      animation: bounce 0.5s infinite alternate 0.3s;
+    }
+
+    @keyframes bounce {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      background-color: #2a2a2a;
+    }
+
+    .control-button {
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      margin: 0 10px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .control-button:hover {
+      background-color: #3a7bc8;
+      transform: scale(1.05);
+    }
+
+    .control-button:active {
+      transform: scale(0.95);
+    }
+
+    .control-button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+
+    .settings-button {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: transparent;
+      color: #0077ff;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-content {
+      background-color: #2a2a2a;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #3a3a3a;
+      width: 80%;
+      max-width: 500px;
+      border-radius: 10px;
+      color: #ffffff;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #0077ff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #api-key,
+    #language-select,
+    #model-select,
+    #tts-select,
+    #system-prompt {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #3a3a3a;
+      background-color: #222222;
+      color: #ffffff;
+    }
+
+    #api-key {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+
+    #save-settings,
+    #reset-default {
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px 5px 0 0;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .chat-history {
+      background-color: #2a2a2a;
+      padding: 20px;
+      border-radius: 0 0 20px 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .chat-entry {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      background-color: #3a3a3a;
+    }
+
+    .user-message {
+      color: #0077ff;
+      font-weight: bold;
+    }
+
+    .ai-response {
+      color: #ffffff;
+    }
+
+    .status-message {
+      color: #ffa500;
+      font-style: italic;
+    }
+
+    #language-display,
+    #model-display,
+    #tts-display {
+      text-align: center;
+      padding: 5px;
+      font-size: 16px;
+      color: #0077ff;
+    }
+
+    .generated-image {
+      max-width: 100%;
+      height: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .music-player {
+      background-color: #3a3a3a;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .music-player audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .music-controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .music-control-button {
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .timer-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .timer {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: conic-gradient(#0077ff 0deg, #2a2a2a 0deg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    #chat-log-checkbox,
+    #auto-translate-checkbox {
+      margin-right: 5px;
+    }
+
+    #model-select option[disabled] {
+      font-weight: bold;
+      color: #0077ff;
+      background-color: #3a3a3a;
+    }
+
+    .transparent-image {
+      background-color: transparent;
+      display: block;
+      /* max-width: 10%; */
+      height: 70px;
+    }
+
+    .transparent-image-setting {
+      background-color: transparent;
+      display: block;
+      /* max-width: 6%; */
+      height: 30px;
+      /* width: 10px; */
+    }
+
+    /* Tambahan untuk efek hover */
+    .transparent-image:hover {
+      filter: brightness(1.2);
+      cursor: pointer;
+    }
+
+    .settings-button-icon {
+      position: absolute;
+      right: 20px;
+      /* Posisikan di pojok kanan */
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="assistant-container">
+    <div class="assistant-header">
+      KONSULAI
+      <div class="settings-button-icon" id="settings-button">
+        <!-- <img class="transparent-image-setting" src="https://konsulai.site/setting.png"> -->
+        <svg class="transparent-image-setting" viewBox="0 0 24 24" fill="none">
+          <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M12 8.25C9.92894 8.25 8.25 9.92893 8.25 12C8.25 14.0711 9.92894 15.75 12 15.75C14.0711 15.75 15.75 14.0711 15.75 12C15.75 9.92893 14.0711 8.25 12 8.25ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+            fill="#ffffff" />
+          <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M11.9747 1.25C11.5303 1.24999 11.1592 1.24999 10.8546 1.27077C10.5375 1.29241 10.238 1.33905 9.94761 1.45933C9.27379 1.73844 8.73843 2.27379 8.45932 2.94762C8.31402 3.29842 8.27467 3.66812 8.25964 4.06996C8.24756 4.39299 8.08454 4.66251 7.84395 4.80141C7.60337 4.94031 7.28845 4.94673 7.00266 4.79568C6.64714 4.60777 6.30729 4.45699 5.93083 4.40743C5.20773 4.31223 4.47642 4.50819 3.89779 4.95219C3.64843 5.14353 3.45827 5.3796 3.28099 5.6434C3.11068 5.89681 2.92517 6.21815 2.70294 6.60307L2.67769 6.64681C2.45545 7.03172 2.26993 7.35304 2.13562 7.62723C1.99581 7.91267 1.88644 8.19539 1.84541 8.50701C1.75021 9.23012 1.94617 9.96142 2.39016 10.5401C2.62128 10.8412 2.92173 11.0602 3.26217 11.2741C3.53595 11.4461 3.68788 11.7221 3.68786 12C3.68785 12.2778 3.53592 12.5538 3.26217 12.7258C2.92169 12.9397 2.62121 13.1587 2.39007 13.4599C1.94607 14.0385 1.75012 14.7698 1.84531 15.4929C1.88634 15.8045 1.99571 16.0873 2.13552 16.3727C2.26983 16.6469 2.45535 16.9682 2.67758 17.3531L2.70284 17.3969C2.92507 17.7818 3.11058 18.1031 3.28089 18.3565C3.45817 18.6203 3.64833 18.8564 3.89769 19.0477C4.47632 19.4917 5.20763 19.6877 5.93073 19.5925C6.30717 19.5429 6.647 19.3922 7.0025 19.2043C7.28833 19.0532 7.60329 19.0596 7.8439 19.1986C8.08452 19.3375 8.24756 19.607 8.25964 19.9301C8.27467 20.3319 8.31403 20.7016 8.45932 21.0524C8.73843 21.7262 9.27379 22.2616 9.94761 22.5407C10.238 22.661 10.5375 22.7076 10.8546 22.7292C11.1592 22.75 11.5303 22.75 11.9747 22.75H12.0252C12.4697 22.75 12.8407 22.75 13.1454 22.7292C13.4625 22.7076 13.762 22.661 14.0524 22.5407C14.7262 22.2616 15.2616 21.7262 15.5407 21.0524C15.686 20.7016 15.7253 20.3319 15.7403 19.93C15.7524 19.607 15.9154 19.3375 16.156 19.1985C16.3966 19.0596 16.7116 19.0532 16.9974 19.2042C17.3529 19.3921 17.6927 19.5429 18.0692 19.5924C18.7923 19.6876 19.5236 19.4917 20.1022 19.0477C20.3516 18.8563 20.5417 18.6203 20.719 18.3565C20.8893 18.1031 21.0748 17.7818 21.297 17.3969L21.3223 17.3531C21.5445 16.9682 21.7301 16.6468 21.8644 16.3726C22.0042 16.0872 22.1135 15.8045 22.1546 15.4929C22.2498 14.7697 22.0538 14.0384 21.6098 13.4598C21.3787 13.1586 21.0782 12.9397 20.7378 12.7258C20.464 12.5538 20.3121 12.2778 20.3121 11.9999C20.3121 11.7221 20.464 11.4462 20.7377 11.2742C21.0783 11.0603 21.3788 10.8414 21.6099 10.5401C22.0539 9.96149 22.2499 9.23019 22.1547 8.50708C22.1136 8.19546 22.0043 7.91274 21.8645 7.6273C21.7302 7.35313 21.5447 7.03183 21.3224 6.64695L21.2972 6.60318C21.0749 6.21825 20.8894 5.89688 20.7191 5.64347C20.5418 5.37967 20.3517 5.1436 20.1023 4.95225C19.5237 4.50826 18.7924 4.3123 18.0692 4.4075C17.6928 4.45706 17.353 4.60782 16.9975 4.79572C16.7117 4.94679 16.3967 4.94036 16.1561 4.80144C15.9155 4.66253 15.7524 4.39297 15.7403 4.06991C15.7253 3.66808 15.686 3.2984 15.5407 2.94762C15.2616 2.27379 14.7262 1.73844 14.0524 1.45933C13.762 1.33905 13.4625 1.29241 13.1454 1.27077C12.8407 1.24999 12.4697 1.24999 12.0252 1.25H11.9747ZM10.5216 2.84515C10.5988 2.81319 10.716 2.78372 10.9567 2.76729C11.2042 2.75041 11.5238 2.75 12 2.75C12.4762 2.75 12.7958 2.75041 13.0432 2.76729C13.284 2.78372 13.4012 2.81319 13.4783 2.84515C13.7846 2.97202 14.028 3.21536 14.1548 3.52165C14.1949 3.61826 14.228 3.76887 14.2414 4.12597C14.271 4.91835 14.68 5.68129 15.4061 6.10048C16.1321 6.51968 16.9974 6.4924 17.6984 6.12188C18.0143 5.9549 18.1614 5.90832 18.265 5.89467C18.5937 5.8514 18.9261 5.94047 19.1891 6.14228C19.2554 6.19312 19.3395 6.27989 19.4741 6.48016C19.6125 6.68603 19.7726 6.9626 20.0107 7.375C20.2488 7.78741 20.4083 8.06438 20.5174 8.28713C20.6235 8.50382 20.6566 8.62007 20.6675 8.70287C20.7108 9.03155 20.6217 9.36397 20.4199 9.62698C20.3562 9.70995 20.2424 9.81399 19.9397 10.0041C19.2684 10.426 18.8122 11.1616 18.8121 11.9999C18.8121 12.8383 19.2683 13.574 19.9397 13.9959C20.2423 14.186 20.3561 14.29 20.4198 14.373C20.6216 14.636 20.7107 14.9684 20.6674 15.2971C20.6565 15.3799 20.6234 15.4961 20.5173 15.7128C20.4082 15.9355 20.2487 16.2125 20.0106 16.6249C19.7725 17.0373 19.6124 17.3139 19.474 17.5198C19.3394 17.72 19.2553 17.8068 19.189 17.8576C18.926 18.0595 18.5936 18.1485 18.2649 18.1053C18.1613 18.0916 18.0142 18.045 17.6983 17.8781C16.9973 17.5075 16.132 17.4803 15.4059 17.8995C14.68 18.3187 14.271 19.0816 14.2414 19.874C14.228 20.2311 14.1949 20.3817 14.1548 20.4784C14.028 20.7846 13.7846 21.028 13.4783 21.1549C13.4012 21.1868 13.284 21.2163 13.0432 21.2327C12.7958 21.2496 12.4762 21.25 12 21.25C11.5238 21.25 11.2042 21.2496 10.9567 21.2327C10.716 21.2163 10.5988 21.1868 10.5216 21.1549C10.2154 21.028 9.97201 20.7846 9.84514 20.4784C9.80512 20.3817 9.77195 20.2311 9.75859 19.874C9.72896 19.0817 9.31997 18.3187 8.5939 17.8995C7.86784 17.4803 7.00262 17.5076 6.30158 17.8781C5.98565 18.0451 5.83863 18.0917 5.73495 18.1053C5.40626 18.1486 5.07385 18.0595 4.81084 17.8577C4.74458 17.8069 4.66045 17.7201 4.52586 17.5198C4.38751 17.314 4.22736 17.0374 3.98926 16.625C3.75115 16.2126 3.59171 15.9356 3.4826 15.7129C3.37646 15.4962 3.34338 15.3799 3.33248 15.2971C3.28921 14.9684 3.37828 14.636 3.5801 14.373C3.64376 14.2901 3.75761 14.186 4.0602 13.9959C4.73158 13.5741 5.18782 12.8384 5.18786 12.0001C5.18791 11.1616 4.73165 10.4259 4.06021 10.004C3.75769 9.81389 3.64385 9.70987 3.58019 9.62691C3.37838 9.3639 3.28931 9.03149 3.33258 8.7028C3.34348 8.62001 3.37656 8.50375 3.4827 8.28707C3.59181 8.06431 3.75125 7.78734 3.98935 7.37493C4.22746 6.96253 4.3876 6.68596 4.52596 6.48009C4.66055 6.27983 4.74468 6.19305 4.81093 6.14222C5.07395 5.9404 5.40636 5.85133 5.73504 5.8946C5.83873 5.90825 5.98576 5.95483 6.30173 6.12184C7.00273 6.49235 7.86791 6.51962 8.59394 6.10045C9.31998 5.68128 9.72896 4.91837 9.75859 4.12602C9.77195 3.76889 9.80512 3.61827 9.84514 3.52165C9.97201 3.21536 10.2154 2.97202 10.5216 2.84515Z"
+            fill="#ffffff" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- <div id="language-display">Bahasa: Not set</div> -->
+    <!-- <div id="model-display">Model: Not set</div> -->
+    <!-- <div id="tts-display">Suara: Not set</div> -->
+    <div class="visualization-area">
+      <div class="animation-container idle">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+      </div>
+    </div>
+    <div class="timer-container">
+      <div class="timer" id="cooldown-timer">20</div>
+    </div>
+    <div class="controls">
+      <!-- <button id="start-button" class="control-button">Recording</button> -->
+      <div id="start-button">
+        <!-- <img class="transparent-image" src="https://konsulai.site/rec.png"> -->
+        <svg class="transparent-image" width="512.000000pt" height="512.000000pt" viewBox="0 0 512.000000 512.000000"
+          preserveAspectRatio="xMidYMid meet">
+
+          <g transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)" fill="#f44336" stroke="none">
+            <path
+              d="M2371 5110 c-624 -52 -1179 -308 -1616 -745 -406 -406 -653 -909 -731 -1485 -23 -168 -23 -472 0 -640 99 -737 490 -1373 1100 -1792 462 -317 1047 -478 1592 -439 369 27 656 104 975 263 536 265 945 689 1202 1246 220 478 280 1068 161 1602 -194 870 -849 1590 -1700 1869 -304 100 -681 146 -983 121z m417 -888 c172 -64 300 -178 378 -337 73 -148 74 -153 74 -808 0 -640 -1 -655 -65 -792 -109 -236 -356 -395 -615 -395 -144 0 -316 61 -432 155 -109 87 -204 244 -234 383 -21 99 -20 1196 1 1297 33 160 147 328 283 419 133 88 235 117 402 112 110 -3 135 -6 208 -34z m-1203 -966 c70 -30 69 -25 75 -466 l6 -395 28 -85 c64 -194 163 -336 317 -455 159 -124 340 -185 549 -185 233 0 438 79 604 232 130 119 205 237 262 408 l28 85 6 395 c6 442 5 436 77 467 31 12 41 13 71 1 19 -7 44 -26 56 -41 20 -28 21 -38 21 -390 -1 -386 -5 -442 -52 -592 -53 -168 -141 -313 -272 -448 -169 -174 -385 -288 -618 -327 l-73 -12 0 -154 0 -154 213 0 c188 0 217 -3 255 -20 59 -27 81 -78 82 -182 l0 -78 -660 0 -660 0 0 77 c0 102 25 157 84 184 36 16 68 19 254 19 l212 0 0 154 0 154 -67 11 c-157 27 -324 94 -458 184 -84 56 -226 197 -285 282 -95 139 -161 299 -191 465 -10 54 -14 177 -14 435 0 333 1 363 18 389 16 24 65 54 90 56 4 0 23 -6 42 -14z" />
+          </g>
+        </svg>
+      </div>
+      <div id="stop-button" style="display: none;">
+        <!-- <img class="transparent-image" src="https://konsulai.site/stop.png"> -->
+        <svg class="transparent-image" width="512.000000pt" height="512.000000pt" viewBox="0 0 512.000000 512.000000"
+          preserveAspectRatio="xMidYMid meet">
+
+          <g transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)" fill="#f44336" stroke="none">
+            <path
+              d="M2235 5105 c-1163 -152 -2076 -1067 -2220 -2225 -20 -162 -20 -478 0 -640 72 -582 336 -1108 761 -1520 376 -365 825 -594 1344 -687 197 -35 550 -44 751 -18 567 71 1061 307 1468 700 429 415 691 936 765 1523 21 163 21 481 0 644 -147 1163 -1064 2079 -2224 2223 -152 18 -501 18 -645 0z m1321 -1523 c12 -9 27 -27 33 -39 16 -32 16 -1932 -1 -1968 -26 -57 16 -55 -1027 -55 -723 0 -967 3 -986 12 -57 26 -55 -17 -55 1037 l0 969 31 31 31 31 976 0 c911 0 978 -2 998 -18z" />
+          </g>
+        </svg>
+      </div>
+      <!-- <button id="stop-button" class="control-button" style="display: none;">Stop</button> -->
+    </div>
+    <div class="chat-history" id="chat-history"></div>
+  </div>
+
+  <!-- <button class="settings-button" id="settings-button">⚙️</button> -->
+
+  <div id="settings-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Settings</h2>
+      <!-- <label for="api-key">API Key:</label>
+      <input type="password" id="api-key" placeholder="Masukkan kunci API Hugging Face Anda"> -->
+      <label for="language-select">Bahasa:</label>
+      <select id="language-select">
+        <option value="id-ID">Indonesia</option>
+        <option value="en-US">English</option>
+      </select>
+      <label for="model-select">Model:</label>
+      <select id="model-select">
+        <option disabled>Text</option>
+        <option value="meta-llama/Llama-3.2-3B-Instruct">Llama🌟</option>
+        <option value="kodetr/stunting-qa-v5-xwz">Stunting🧠</option>
+        <option value="mistralai/Mixtral-8x7B-Instruct-v0.1">Mixtral🦉</option>
+        <option value="google/gemma-1.1-7b-it">Gemma🐣</option>
+
+        <option disabled>Image</option>
+        <option value="dreamlike-art/dreamlike-photoreal-2.0">Foto Realistik 📷</option>
+        <option value="black-forest-labs/FLUX.1-schnell">Buat Gambar 🌠</option>
+      </select>
+
+      <label for="tts-select">Suara:</label>
+      <select id="tts-select">
+        <option value="standard">Standard 🔊</option>
+        <option value="facebook/mms-tts-eng">english 🗣️</option>
+        <option value="facebook/mms-tts-idd">indonesia 🎤</option>
+      </select>
+      <label for="system-prompt">Perintah sistem (opsional):</label>
+      <textarea id="system-prompt" placeholder="Masukkan perintah sistem opsional"></textarea>
+      <div>
+        <label for="auto-translate-checkbox">
+          <input type="checkbox" id="auto-translate-checkbox"> Aktifkan Terjemahan Otomatis untuk pembuatan gambar
+        </label>
+      </div>
+      <div>
+        <label for="chat-log-checkbox">
+          <input type="checkbox" id="chat-log-checkbox"> Aktifkan Pencatatan Obrolan
+        </label>
+      </div>
+      <button id="save-settings">Simpan</button>
+      <button id="reset-default">Setel Ulang ke Default</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    const startButton = document.getElementById('start-button');
+    const stopButton = document.getElementById('stop-button');
+    const settingsButton = document.getElementById('settings-button');
+    const settingsModal = document.getElementById('settings-modal');
+    const closeButton = document.getElementsByClassName('close')[0];
+    const apiKeyInput = document.getElementById('api-key');
+    const languageSelect = document.getElementById('language-select');
+    const modelSelect = document.getElementById('model-select');
+    const ttsSelect = document.getElementById('tts-select');
+    const systemPromptInput = document.getElementById('system-prompt');
+    const saveSettingsButton = document.getElementById('save-settings');
+    const resetDefaultButton = document.getElementById('reset-default');
+    const animationContainer = document.querySelector('.animation-container');
+    const chatHistory = document.getElementById('chat-history');
+    // const languageDisplay = document.getElementById('language-display');
+    // const modelDisplay = document.getElementById('model-display');
+    // const ttsDisplay = document.getElementById('tts-display');
+    const cooldownTimer = document.getElementById('cooldown-timer');
+    const defaultApiKey = '';
+    const defaultLanguage = 'id-ID';
+    const defaultModel = 'meta-llama/Llama-3.2-3B-Instruct';
+    const defaultTts = 'standard';
+    // let apiKey = localStorage.getItem('huggingface_api_key') || defaultApiKey;
+    let apiKey = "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";
+    let selectedLanguage = localStorage.getItem('selected_language') || defaultLanguage;
+    let selectedModel = localStorage.getItem('selected_model') || defaultModel;
+    let selectedTts = localStorage.getItem('selected_tts') || defaultTts;
+    let systemPrompt = localStorage.getItem('system_prompt') || '';
+    let chatLoggingEnabled = localStorage.getItem('chat_logging_enabled') === 'true';
+    let autoTranslateEnabled = localStorage.getItem('auto_translate_enabled') === 'true';
+    // const translationModel = 'Helsinki-NLP/opus-mt-ru-en';
+    const translationModel = 'cahya/distilbert-base-indonesian';
+    async function translateText(text) {
+      try {
+        const response = await axios.post(`https://api-inference.huggingface.co/models/${translationModel}`, {
+          inputs: text
+        }, {
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        return response.data[0].translation_text;
+      } catch (error) {
+        console.error('Translation error:', error);
+        return text; // Return original text if translation fails
+      }
+    }
+    let recognition;
+    let isListening = false;
+    let cooldownActive = false;
+    let cooldownSeconds = 20;
+    function setAnimationState(state) {
+      animationContainer.className = `animation-container ${state}`;
+    }
+    function addChatEntry(userMessage, aiResponse, isStatus = false, imageUrl = null, audioUrl = null) {
+      if (!chatLoggingEnabled) {
+        chatHistory.innerHTML = ''; // Clear all previous entries
+      }
+      const chatEntry = document.createElement('div');
+      chatEntry.className = 'chat-entry';
+      let content = `
+        <div class="user-message">You: ${userMessage}</div>
+        <div class="${isStatus ? 'status-message' : 'ai-response'}">AI: ${aiResponse}</div>
+      `;
+      if (imageUrl) {
+        content += `<img src="${imageUrl}" alt="Generated Image" class="generated-image">`;
+      }
+      if (audioUrl) {
+        content += `
+          <div class="music-player">
+            <audio controls>
+              <source src="${audioUrl}" type="audio/wav">
+              Browser Anda tidak mendukung elemen audio.
+            </audio>
+            <div class="music-controls">
+              <button class="music-control-button" onclick="document.querySelector('audio').play()">Play</button>
+              <button class="music-control-button" onclick="document.querySelector('audio').pause()">Pause</button>
+              <button class="music-control-button" onclick="document.querySelector('audio').currentTime = 0">Restart</button>
+            </div>
+          </div>
+        `;
+      }
+      chatEntry.innerHTML = content;
+      chatHistory.insertBefore(chatEntry, chatHistory.firstChild);
+    }
+    function initializeSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = selectedLanguage;
+        recognition.onstart = function () {
+          isListening = true;
+          startButton.style.display = 'none';
+          stopButton.style.display = 'inline-block';
+          setAnimationState('listening');
+        };
+        recognition.onend = function () {
+          isListening = false;
+          startButton.style.display = 'inline-block';
+          stopButton.style.display = 'none';
+          setAnimationState('idle');
+          startCooldown();
+        };
+        recognition.onresult = async function (event) {
+          const transcript = event.results[0][0].transcript;
+          console.log('You said: ' + transcript);
+          setAnimationState('generating');
+          addChatEntry(transcript, "Sedang memproses permintaan Anda...", true);
+          let processedText = transcript;
+          const isImageOrMusicModel = selectedModel.includes('stable-diffusion') ||
+            selectedModel.includes('dreamlike-photoreal') ||
+            selectedModel.includes('soviet-diffusion') ||
+            selectedModel.includes('FLUX') ||
+            selectedModel.includes('OpenDalle') ||
+            selectedModel.includes('musicgen');
+          if (autoTranslateEnabled && selectedLanguage === 'id-ID' && isImageOrMusicModel) {
+            processedText = await translateText(transcript);
+            console.log('Translated text:', processedText);
+          }
+          try {
+            if (isImageOrMusicModel) {
+              if (selectedModel.includes('musicgen')) {
+                const audioUrl = await generateMusic(processedText);
+                addChatEntry(transcript, "Berikut musik yang dihasilkan:", false, null, audioUrl);
+              } else {
+                const imageUrl = await generateImage(processedText);
+                addChatEntry(transcript, "Berikut gambar yang dihasilkan:", false, imageUrl);
+              }
+            } else {
+              const response = await makeApiRequest(processedText);
+              handleApiResponse(transcript, response);
+            }
+          } catch (error) {
+            console.error('Error:', error);
+            handleApiError(transcript, error);
+          }
+        };
+      } else {
+        console.log('Web Speech API tidak didukung dalam browser ini.');
+        startButton.disabled = true;
+        startButton.textContent = 'Pengenalan Ucapan Tidak Didukung';
+      }
+    }
+    async function makeApiRequest(transcript) {
+      let userMessage = transcript;
+      if (systemPrompt) {
+        userMessage = `${systemPrompt}\n\n${transcript}`;
+      }
+      return axios.post(`https://api-inference.huggingface.co/models/${selectedModel}/v1/chat/completions`, {
+        model: selectedModel,
+        messages: [{ "role": "user", "content": userMessage }],
+        max_tokens: 500,
+        stream: false
+      }, {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+    async function generateImage(prompt) {
+      const response = await axios.post(`https://api-inference.huggingface.co/models/${selectedModel}`, {
+        inputs: prompt
+      }, {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        responseType: 'arraybuffer'
+      });
+      const blob = new Blob([response.data], { type: 'image/jpeg' });
+      return URL.createObjectURL(blob);
+    }
+    async function generateMusic(prompt) {
+      const response = await axios.post('https://api-inference.huggingface.co/models/facebook/musicgen-small', {
+        inputs: prompt
+      }, {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        responseType: 'arraybuffer'
+      });
+      const blob = new Blob([response.data], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
+    function handleApiResponse(transcript, response) {
+      if (response.status === 503 && response.data.error.includes("sedang dimuat")) {
+        setAnimationState('loading');
+        addChatEntry(transcript, "Model sedang dimuat. Harap tunggu...", true);
+        setTimeout(() => checkModelStatus(transcript), 5000);
+      } else {
+        let aiResponse;
+        if (response.data.choices && response.data.choices[0].message) {
+          aiResponse = response.data.choices[0].message.content;
+        } else if (response.data.generated_text) {
+          aiResponse = response.data.generated_text;
+        } else {
+          aiResponse = "Maaf, saya tidak dapat memberikan respons.";
+        }
+        console.log('AI response:', aiResponse);
+        addChatEntry(transcript, aiResponse);
+        setAnimationState('speaking');
+        speakResponse(aiResponse);
+      }
+    }
+    function handleApiError(transcript, error) {
+      let errorMessage = 'Terjadi kesalahan saat memproses permintaan Anda.';
+      if (error.response) {
+        errorMessage = `Server Error: ${error.response.status} - ${error.response.data.error || error.response.statusText}`;
+      } else if (error.request) {
+        errorMessage = 'Tidak ada respons yang diterima dari server. Harap periksa koneksi internet Anda.';
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
+      addChatEntry(transcript, errorMessage, true);
+      setAnimationState('idle');
+    }
+    async function checkModelStatus(transcript) {
+      try {
+        const response = await makeApiRequest(transcript);
+        handleApiResponse(transcript, response);
+      } catch (error) {
+        if (error.response && error.response.status === 503) {
+          addChatEntry(transcript, "Model masih dalam proses pemuatan. Sedang diperiksa lagi...", true);
+          setTimeout(() => checkModelStatus(transcript), 5000);
+        } else {
+          handleApiError(transcript, error);
+        }
+      }
+    }
+    async function speakResponse(text) {
+      if (selectedTts === 'standard') {
+        const utterance = new SpeechSynthesisUtterance(text);
+        // utterance.lang = selectedLanguage;
+        utterance.lang = 'id-ID';
+        utterance.onend = function () {
+          setAnimationState('idle');
+        };
+        speechSynthesis.speak(utterance);
+      } else {
+        try {
+          const response = await axios.post(`https://api-inference.huggingface.co/models/${selectedTts}`, {
+            inputs: text
+          }, {
+            headers: {
+              'Authorization': `Bearer ${apiKey}`,
+              'Content-Type': 'application/json'
+            },
+            responseType: 'arraybuffer'
+          });
+          const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const audioBuffer = await audioContext.decodeAudioData(response.data);
+          const source = audioContext.createBufferSource();
+          source.buffer = audioBuffer;
+          source.connect(audioContext.destination);
+          source.onended = function () {
+            setAnimationState('idle');
+          };
+          source.start();
+        } catch (error) {
+          console.error('Error with AI TTS:', error);
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = selectedLanguage;
+          utterance.onend = function () {
+            setAnimationState('idle');
+          };
+          speechSynthesis.speak(utterance);
+        }
+      }
+    }
+    function startCooldown() {
+      cooldownActive = true;
+      startButton.disabled = true;
+      cooldownSeconds = 20;
+      updateCooldownTimer();
+      const cooldownInterval = setInterval(() => {
+        cooldownSeconds--;
+        updateCooldownTimer();
+        if (cooldownSeconds <= 0) {
+          clearInterval(cooldownInterval);
+          cooldownActive = false;
+          startButton.disabled = false;
+          cooldownTimer.style.background = 'conic-gradient(#0077ff 360deg, #2a2a2a 360deg)';
+          cooldownTimer.textContent = '20';
+        }
+      }, 1000);
+    }
+    function updateCooldownTimer() {
+      const progress = (20 - cooldownSeconds) / 20 * 360;
+      cooldownTimer.style.background = `conic-gradient(#0077ff ${progress}deg, #2a2a2a ${progress}deg)`;
+      cooldownTimer.textContent = cooldownSeconds;
+    }
+    startButton.addEventListener('click', function () {
+      if (!cooldownActive && recognition) {
+        recognition.start();
+      }
+    });
+    stopButton.addEventListener('click', function () {
+      if (recognition) {
+        recognition.stop();
+      }
+    });
+    settingsButton.onclick = function () {
+      settingsModal.style.display = "block";
+      // apiKeyInput.value = apiKey;
+      languageSelect.value = selectedLanguage;
+      setInitialModelValue();
+      ttsSelect.value = selectedTts;
+      systemPromptInput.value = systemPrompt;
+      document.getElementById('auto-translate-checkbox').checked = autoTranslateEnabled;
+      document.getElementById('chat-log-checkbox').checked = chatLoggingEnabled;
+    }
+    closeButton.onclick = function () {
+      settingsModal.style.display = "none";
+    }
+    window.onclick = function (event) {
+      if (event.target == settingsModal) {
+        settingsModal.style.display = "none";
+      }
+    }
+    saveSettingsButton.onclick = function () {
+      // apiKey = apiKeyInput.value.trim();
+      selectedLanguage = languageSelect.value;
+      selectedModel = modelSelect.value;
+      selectedTts = ttsSelect.value;
+      systemPrompt = systemPromptInput.value.trim();
+      autoTranslateEnabled = document.getElementById('auto-translate-checkbox').checked;
+      chatLoggingEnabled = document.getElementById('chat-log-checkbox').checked;
+      // localStorage.setItem('huggingface_api_key', apiKey);
+      localStorage.setItem('selected_language', selectedLanguage);
+      localStorage.setItem('selected_model', selectedModel);
+      localStorage.setItem('selected_tts', selectedTts);
+      localStorage.setItem('system_prompt', systemPrompt);
+      localStorage.setItem('auto_translate_enabled', autoTranslateEnabled);
+      localStorage.setItem('chat_logging_enabled', chatLoggingEnabled);
+      settingsModal.style.display = "none";
+      // updateLanguageDisplay();
+      // updateModelDisplay();
+      // updateTtsDisplay();
+      initializeSpeechRecognition();
+      addChatEntry("Update Settings", "Pengaturan berhasil diperbarui!");
+      if (!chatLoggingEnabled) {
+        clearChatHistoryExceptLast();
+      }
+    }
+    function clearChatHistoryExceptLast() {
+      const chatEntries = chatHistory.getElementsByClassName('chat-entry');
+      if (chatEntries.length > 1) {
+        for (let i = chatEntries.length - 1; i > 0; i--) {
+          chatHistory.removeChild(chatEntries[i]);
+        }
+      }
+    }
+    resetDefaultButton.onclick = function () {
+      // apiKey = defaultApiKey;
+      selectedLanguage = defaultLanguage;
+      selectedModel = defaultModel;
+      selectedTts = defaultTts;
+      systemPrompt = '';
+      autoTranslateEnabled = false;
+      chatLoggingEnabled = true;
+      // apiKeyInput.value = apiKey;
+      languageSelect.value = selectedLanguage;
+      modelSelect.value = selectedModel;
+      ttsSelect.value = selectedTts;
+      systemPromptInput.value = systemPrompt;
+      document.getElementById('auto-translate-checkbox').checked = autoTranslateEnabled;
+      document.getElementById('chat-log-checkbox').checked = chatLoggingEnabled;
+      // localStorage.setItem('huggingface_api_key', apiKey);
+      localStorage.setItem('selected_language', selectedLanguage);
+      localStorage.setItem('selected_model', selectedModel);
+      localStorage.setItem('selected_tts', selectedTts);
+      localStorage.setItem('system_prompt', systemPrompt);
+      localStorage.setItem('auto_translate_enabled', autoTranslateEnabled);
+      localStorage.setItem('chat_logging_enabled', chatLoggingEnabled);
+      // updateLanguageDisplay();
+      // updateModelDisplay();
+      // updateTtsDisplay();
+      initializeSpeechRecognition();
+      addChatEntry("Reset Settings", "Pengaturan diatur ulang ke default.");
+    }
+    // function updateLanguageDisplay() {
+    //   const languageName = languageSelect.options[languageSelect.selectedIndex].text;
+    //   languageDisplay.textContent = `Bahasa: ${languageName}`;
+    // }
+    // function updateModelDisplay() {
+    //   const modelName = modelSelect.options[modelSelect.selectedIndex].text;
+    //   modelDisplay.textContent = `Model: ${modelName}`;
+    // }
+    // function updateTtsDisplay() {
+    //   const ttsName = ttsSelect.options[ttsSelect.selectedIndex].text;
+    //   ttsDisplay.textContent = `Suara: ${ttsName}`;
+    // }
+    function setInitialModelValue() {
+      const storedModel = localStorage.getItem('selected_model');
+      if (storedModel) {
+        const option = modelSelect.querySelector(`option[value="${storedModel}"]`);
+        if (option && !option.disabled) {
+          modelSelect.value = storedModel;
+        } else {
+          modelSelect.value = modelSelect.querySelector('option:not([disabled])').value;
+        }
+      } else {
+        modelSelect.value = modelSelect.querySelector('option:not([disabled])').value;
+      }
+    }
+    // apiKeyInput.value = apiKey;
+    languageSelect.value = selectedLanguage;
+    setInitialModelValue();
+    ttsSelect.value = selectedTts;
+    systemPromptInput.value = systemPrompt;
+    // updateLanguageDisplay();
+    // updateModelDisplay();
+    // updateTtsDisplay();
+    document.getElementById('auto-translate-checkbox').checked = autoTranslateEnabled;
+    document.getElementById('chat-log-checkbox').checked = chatLoggingEnabled;
+    setAnimationState('idle');
+    initializeSpeechRecognition();
+  </script>
+
+</body>
+
+</html>
