@@ -749,8 +749,10 @@
       if (systemPrompt) {
         userMessage = `${systemPrompt}\n\n${transcript}`;
       }
-      return axios.post(`https://api-inference.huggingface.co/models/${selectedModel}/v1/chat/completions`, {
-        model: selectedModel,
+      // return axios.post(`https://api-inference.huggingface.co/models/${selectedModel}/v1/chat/completions`, {
+      return axios.post(`https://dik1gpkwncezb851.us-east-1.aws.endpoints.huggingface.cloud/v1/chat/completions`, {
+        // model: selectedModel,
+        model: 'tgi',
         messages: [{ "role": "user", "content": userMessage }],
         max_tokens: 500,
         stream: false
